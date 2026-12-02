@@ -1,7 +1,7 @@
 // Stand-in for the claude.ai page runtime: the same doc/collection calls the game uses,
 // carried over retained MQTT messages on a public broker. No accounts; anyone with the page can play or watch.
 (function () {
-  var PREFIX = 'sussaum-tennis/v1/';
+  var PREFIX = 'sussaum-tennis/v2/';
   var qs = new URLSearchParams(location.search);
   var BROKER = qs.get('broker') || 'wss://broker.emqx.io:8084/mqtt';
   var RETAIN = !qs.get('noretain'), TAG = Math.random().toString(36).slice(2, 10);
