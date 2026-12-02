@@ -184,6 +184,9 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
 .court .gbar, .court .ttrack { border-color: rgba(246, 248, 238, 0.45); }
 .court .ttrack { height: 132px; }
 .court .gauge .cta, .court .toss .cta { background: var(--ball); color: #10261b; }
+.court #nextBtn { position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); z-index: 4; align-self: auto;
+  background: var(--ball); color: #10261b; padding: 11px 30px; font-size: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); white-space: nowrap; }
+.stbar i.low { background: var(--opp); }
 .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .fx .pop { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: 21px; line-height: 1; color: var(--chalk); white-space: nowrap;
   text-shadow: 0 2px 0 #10261b, 0 0 10px rgba(0, 0, 0, 0.55); animation: popUp 1s ease-out forwards; }
@@ -283,6 +286,7 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
     </div>
     <div class="fx" id="fx"></div>
     <div class="banner" id="banner" hidden><b id="bTop"></b><span id="bSub"></span></div>
+    <button class="cta" id="nextBtn" hidden>다음 포인트</button>
   </div>
 
   <section class="panel" aria-live="polite">
@@ -290,7 +294,6 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
     <div id="choices"></div>
     <p id="hint"></p>
     <p id="log"></p>
-    <button class="cta" id="nextBtn" hidden>다음 포인트</button>
   </section>
 
   <section class="read">
@@ -316,7 +319,7 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
       <li><b>자세</b> — 완벽한 자세면 강타 구간이 넓어집니다. 몰리면 게이지가 빨라지고, 초록은 약한 버티기(1칸 안이면 상대 완벽), 노랑이 겨우 보통 공입니다. 상대의 강타를 받아칠 때도 게이지가 빨라집니다.</li>
       <li><b>코트 깊이</b> — 앞에서 칠수록 강타 구간이 넓어집니다. 상대 네트 앞줄을 노리는 강타는 내가 네트 앞줄에 있을 때만 제대로 나갑니다. 그 밖의 자리에서는 강타 구간이 거의 사라져서 안전한 공이나 슬라이스로 짧게 떨구는 것만 현실적이고, 상대도 같은 상황에서 강타 실수가 크게 늘어납니다. 깊게 보내면 상대의 강타를 막고, 짧게 주면 기회를 줍니다. </li>
       <li><b>포핸드·백핸드</b> — 둘 다 오른손잡이입니다. 공이 서 있던 칸보다 왼쪽(상대에게는 화면 오른쪽)으로 오면 백핸드라 강타 구간이 줄고 빨간 구간이 늘어납니다.</li>
-      <li><b>체력</b> — 최대 100입니다. 예측 이동이 가장 많이 듭니다(한 칸 −4, 제자리는 +5)은 적게 들고, 예측한 칸에서 실제 공까지 뛰어가는 거리가 칸당 15로 크게 듭니다. 그래서 잘 읽을수록 체력을 아낍니다. 스윙은 3, 강타는 7, 서브는 3이 듭니다. 대신 랠리에서 공이 한 번 오갈 때마다 둘 다 8씩, 포인트가 끝나면 12씩 회복합니다. 체력이 4보다 적으면 제자리만 고를 수 있습니다. 체력이 줄수록 게이지가 조금씩 빨라지고 강타 구간이 조금씩 좁아지며, 상대는 같은 비율로 실수가 늘어납니다.</li>
+      <li><b>체력</b> — 최대 100입니다. 예측 이동이 가장 많이 듭니다(한 칸 −4, 제자리는 +5)은 적게 들고, 예측한 칸에서 실제 공까지 뛰어가는 거리가 칸당 15로 크게 듭니다. 그래서 잘 읽을수록 체력을 아낍니다. 스윙은 3, 강타는 7, 서브는 3이 듭니다. 대신 랠리에서 공이 한 번 오갈 때마다 둘 다 8씩, 포인트가 끝나면 12씩 회복합니다. 체력이 4보다 적으면 제자리만 고를 수 있습니다. 체력이 30 아래로 떨어지면 지쳐서 공이 1칸 더 먼 것으로 계산되고, 10 아래면 2칸 더 멉니다(점수판의 체력 막대가 빨갛게 바뀝니다). 체력이 줄수록 게이지가 점점 빨라지고 30 아래에서는 한 번 더 빨라지며, 강타 구간이 조금씩 좁아지며, 상대는 같은 비율로 실수가 늘어납니다.</li>
       <li><b>서브 토스</b> — 와이드나 T를 고르면 공이 토스됩니다. 치는 순간의 높이가 서브 종류와 폴트 확률을 정합니다. 꼭대기 바로 아래 노란 띠는 강서브(폴트 15%), 초록 띠는 안전 서브(3%), 빨간 곳은 폴트 40~95%이고 들어가면 위쪽은 강서브, 아래쪽은 안전 서브가 됩니다. 색이 섞인 경계에서는 양쪽 중 하나가 확률로 나갑니다. 토스 높이는 매번 조금씩 다릅니다. 첫 폴트는 세컨드 서브, 두 번째는 실점입니다.</li>
       <li><b>온라인 대전</b> — '방 만들기'로 대기방을 열면 같은 페이지를 연 다른 사람의 목록에 나타나고, '참여'를 누르면 바로 시작합니다. 방을 만든 쪽이 먼저 서브합니다. 두 사람 모두 자기 쪽이 화면 아래로 보이고, 양쪽이 고른 뒤에 동시에 공개됩니다. 포인트 사이에는 자동으로 넘어갑니다. 진행 중인 경기는 목록의 '관전'으로 누구나 지켜볼 수 있고, 보기 권한만 있는 사람은 관전만 됩니다. 창을 닫았다 다시 열어도 진행 중인 경기로 돌아옵니다.</li>
       <li><b>점수</b> — 포인트는 0, 15, 30, 40으로 세고 네 포인트를 먼저 따면 한 게임입니다. 기본은 노애드라 40 대 40이 되면 다음 포인트를 따는 쪽이 게임을 가져갑니다. 듀스로 바꾸면 40 대 40부터 두 포인트를 연속으로 따야 합니다. 3게임(변경 가능)을 먼저 따면 매치 승리입니다. 서브는 게임마다 바뀌고, 포인트마다 서브 위치가 좌우로 바뀝니다.</li>
@@ -382,6 +385,8 @@ function shotOpts(who) {
     { k: '역습', p: 1, err: 0.32, em: 1, atk: 1, d: '1칸 틀리면 몰림, 2칸 이상 위너' }];
 }
 const DEPTH = [-0.08, -0.04, 0, 0.04];
+// too tired to cover ground: every ball counts as this many cells further away
+const fatigue = who => (S.stam[who] < 10 ? 2 : S.stam[who] < 30 ? 1 : 0);
 const tired = who => (MAXST - S.stam[who]) / 50; // 0 at full stamina, 1 at half, 2 at empty
 function errOf(opt, z, who) {
   if (S.phase === 'serve') return opt.err;
@@ -433,7 +438,7 @@ function reach(t, m, prev, lob, from) {
 function ctxText(who) {
   const a = [S.bh[who] ? '백핸드' : '포핸드', ['네트 앞 발리', '짧은 공(공격 기회)', '중간 깊이', '깊은 공(공격 부담)'][S.pos[who].d]];
   if (S.heavy === who) a.push('낮게 깔린 슬라이스');
-  a.push('체력 ' + S.stam[who] + (S.stam[who] < 25 ? '(바닥)' : S.stam[who] < 50 ? '(지침)' : ''));
+  a.push('체력 ' + S.stam[who] + (S.stam[who] < 10 ? '(바닥 — 받는 거리 +2칸)' : S.stam[who] < 30 ? '(지침 — 받는 거리 +1칸)' : ''));
   return a.join(' · ');
 }
 function outcome(c, p) { let D = c + p; if (c === 0) D = Math.min(D, 1); return Math.max(0, D); } // 0 완벽 1 보통 2 몰림 3+ 위너
@@ -477,7 +482,7 @@ function aiShot() {
   const VAL = [-0.55, 0, 0.55, 1], items = [], vals = [];
   for (const opt of opts.concat([{ k: '슬라이스', p: 0, err: 0.04, em: 0.4, slice: 1 }])) for (const t of ZONES) {
     if (opt.lob && t.d < 2) continue;
-    let ev = 0; feas.forEach((z, i) => { ev += pm[i] * VAL[Math.min(3, outcome(reach(t, z, S.pos.p, opt.lob, S.pos.a).c, opt.p))]; });
+    let ev = 0; feas.forEach((z, i) => { ev += pm[i] * VAL[Math.min(3, outcome(reach(t, z, S.pos.p, opt.lob, S.pos.a).c + fatigue('p'), opt.p))]; });
     const e = Math.min(0.95, errOf(opt, t, 'a') * cfg.skill);
     items.push({ opt, target: t }); vals.push((1 - e) * ev - e + (opt.atk ? cfg.atk - 0.04 * (1 + tired('a')) : 0) + (opt.slice ? 0.1 : 0));
   }
@@ -493,7 +498,7 @@ function aiMove() {
   const pt = predict(ZONES, S.pos.a, [0.08, 0.3, 0.4, 0.22], S.stats.p.target, cfg, S.stats.p.heat);
   const V = [0.55, 0, -0.55, -1];
   const ps = S.stats.p, lobRisk = 0.12 + 0.6 * (ps.shots ? ps.lob / ps.shots : 0);
-  const vals = feas.map(m => ZONES.reduce((a, t, i) => a + pt[i] * V[Math.min(3, reach(t, m, S.pos.a, false, S.pos.p).c)], 0) + 0.004 * moveDelta(S.pos.a, m) - (m.d === 0 ? lobRisk : 0));
+  const vals = feas.map(m => ZONES.reduce((a, t, i) => a + pt[i] * V[Math.min(3, reach(t, m, S.pos.a, false, S.pos.p).c + fatigue('a'))], 0) + 0.004 * moveDelta(S.pos.a, m) - (m.d === 0 ? lobRisk : 0));
   return soft(feas, vals, cfg.temp);
 }
 
@@ -518,7 +523,7 @@ function placeAll() {
   if (!S.ball.free) place($('ball'), bl.x - 3, bl.y);
   $('tokA').classList.toggle('hit', S.hitter === 'a' && !S.over); $('tokP').classList.toggle('hit', S.hitter === 'p' && !S.over);
 }
-function pips(el, n) { el.innerHTML = '<span class="stbar"><i style="width:' + n + '%"></i></span><b>' + n + '</b>'; el.setAttribute('aria-label', '체력 ' + n); }
+function pips(el, n) { el.innerHTML = '<span class="stbar"><i' + (n < 30 ? ' class="low"' : '') + ' style="width:' + n + '%"></i></span><b>' + n + '</b>'; el.setAttribute('aria-label', '체력 ' + n); }
 function ptLabel(w) {
   const m = S.score[w], o = S.score[other(w)];
   if (!noAd && m >= 3 && o >= 3) return m > o ? 'AD' : '40';
@@ -752,7 +757,7 @@ async function myShot(g, serve) {
     $('prompt').textContent = '스윙! 초록 안전 · 노랑 ' + (S.stance.p === 0 ? '보통 공' : '강타') + ' · 왼쪽 슬라이스';
     $('hint').textContent = '색이 섞인 경계에서는 두 구질 중 하나가 확률로 나갑니다. 색이 또렷한 곳일수록 그 구질이 확실합니다.';
     $('swingBtn').focus({ preventScroll: true });
-    r = await gauge(pick.target, 1.15 + (S.lastAtk ? 0.35 : 0) + (S.stance.p === 0 ? 0.25 : 0) + tired('p') * 0.2);
+    r = await gauge(pick.target, 1.15 + (S.lastAtk ? 0.35 : 0) + (S.stance.p === 0 ? 0.25 : 0) + tired('p') * 0.35 + (S.stam.p < 30 ? 0.25 : 0));
   }
   if (g !== gen) return null;
   return { opt: r.opt, target: r.target || pick.target, q: r.q };
@@ -840,7 +845,7 @@ async function resolve(g, opt, target, move, q) {
     }
     return endPoint(R, serve ? '더블 폴트' : net ? '네트!' : '아웃!', head + who + (H === 'p' ? '의 타이밍 실수.' : '의 실수.'));
   }
-  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H]), c = rc.c, D = outcome(c, opt.p);
+  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H]), worn = serve ? 0 : fatigue(R), c = rc.c + worn, D = outcome(c, opt.p);
   // a volley is cut off at the net row on the way over, so the ball never travels on to its landing cell
   S.ball = { side: R, z: rc.volley && D < 3 ? Z(rc.vs, 0) : target }; renderBoard(); placeAll();
   await sleep(fly); if (g !== gen) return true;
@@ -851,6 +856,7 @@ async function resolve(g, opt, target, move, q) {
     if (rc.volley && D < 3) tags.push(['발리!', mine ? 'good' : 'bad']);
     if (exact) tags.push([mine ? '읽었다!' : '읽혔다!', mine ? 'good big' : 'bad big']);
     if (rc.wrong) tags.push(['역동작!', mine ? 'bad' : 'good']);
+    if (worn) tags.push(['지쳤다!', mine ? 'bad' : 'good']);
     if (D === 2) tags.push(['몰림', mine ? 'bad' : 'good']);
     if (D === 0) tags.push(['완벽한 자세', mine ? 'good' : 'bad']);
     tags.forEach((t, i) => setTimeout(() => { if (g === gen) pop(t[0], rp.x, rp.y + dir * (9 + i * 8), t[1]); }, i * 150));
@@ -864,6 +870,7 @@ async function resolve(g, opt, target, move, q) {
   if (rc.late) why.push('늦은 발리 +1');
   if (rc.fwd) why.push('앞으로 뛰어 −' + rc.fwd);
   if (rc.hang) why.push('로브 체공 −1');
+  if (worn) why.push('체력 부족 +' + worn);
   const note = (rc.volley ? '네트에서 발리로 끊습니다. ' : '') + (rc.wrong ? '역동작에 걸렸습니다. ' : ''), calc = why.length ? '(' + why.join(', ') + ')' : '';
   if (D >= 3) return endPoint(H, serve ? '서브 에이스' : '위너!', head + note + c + '칸 차이' + calc + '로 닿지 못했습니다.');
   S.bh[R] = R === 'p' ? target.s < move.s : target.s > move.s; S.heavy = opt.slice ? R : null; S.lastAtk = !!opt.atk;
