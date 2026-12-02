@@ -465,7 +465,7 @@ function outcome(c, p) { let D = c + p; if (c === 0) D = Math.min(D, 1); return 
 const moveDelta = (from, to) => MOVE[dist(from, to)];
 const boxZones = () => S.box.map(s => Z(s, 1));
 function moveZones(who) {
-  if (S.phase === 'serve') return boxZones();
+  if (S.phase === 'serve') return S.box.map(s => Z(s, 3)); // the returner waits on the baseline and only picks a side
   // anticipation is a single step: stay, or one cell in any direction (both players)
   return ZONES.filter(z => dist(S.pos[who], z) <= 1 && S.stam[who] + moveDelta(S.pos[who], z) >= 0);
 }
@@ -791,7 +791,7 @@ async function myShot(g, serve) {
   return { opt: r.opt, target: r.target || pick.target, q: r.q, roll: Math.random() }; // roll: the hitter's dice for anything decided after both choices are in
 }
 async function myMove(g, serve) {
-  $('prompt').textContent = serve ? '상대 서브 — 와이드와 T 중 지킬 곳을 고르세요' : '상대 차례 (자세: ' + STANCE[S.stance.a] + ') — 미리 가 있을 칸을 고르세요';
+  $('prompt').textContent = serve ? '상대 서브 — 베이스라인에서 와이드와 T 중 지킬 쪽을 고르세요' : '상대 차례 (자세: ' + STANCE[S.stance.a] + ') — 미리 가 있을 칸을 고르세요';
   $('hint').textContent = serve ? '서브 리턴 위치는 체력이 들지 않습니다. 서브는 튄 뒤 더 뒤에서 받게 됩니다(강서브는 베이스라인). 강서브를 반대로 읽으면 45% 확률로 에이스를 내줍니다.' : '상대의 이번 공: ' + ctxText('a') + '. 숫자는 체력 변화. 공은 튄 칸보다 한 줄 뒤에서 받으니(슬라이스는 튄 칸) 그 자리를 예측하세요. 움직인 반대쪽으로 공이 오면 역동작, 네트 줄에 서면 발리입니다.';
   render('move'); renderChoices();
   const m = await ask('move');
@@ -876,13 +876,13 @@ async function resolve(g, opt, target, move, q, roll) {
   }
   // the ball is played after the bounce, further back: one row for a normal ball, two for a hard serve, none for a slice
   const carry = serve ? (opt.atk ? 2 : 1) : opt.slice ? 0 : 1, hitAt = Z(target.s, Math.min(4, target.d + carry));
-  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H], carry), worn = serve ? 0 : fatigue(R), c = rc.c + worn,
+  const rc = serve ? { c: Math.abs(target.s - move.s) } : reach(target, move, prev, opt.lob, S.pos[H], carry), worn = serve ? 0 : fatigue(R), c = rc.c + worn,
         aced = serve && !!opt.atk && rc.c >= 1 && roll < 0.45, // a hard serve to the side the receiver did not cover often goes untouched
         D = aced ? 3 : outcome(c, opt.p);
   // a volley is cut off at the net row on the way over, so the ball never travels on to its landing cell
   S.ball = { side: R, z: rc.volley && D < 3 ? Z(rc.vs, 0) : target }; renderBoard(); placeAll();
   await sleep(fly); if (g !== gen) return true;
-  { const bp = xy(R, S.ball.z), rp = xy(R, move), exact = (serve ? target : rc.volley ? null : hitAt) === move, dir = R === 'p' ? -1 : 1;
+  { const bp = xy(R, S.ball.z), rp = xy(R, move), exact = serve ? target.s === move.s : !rc.volley && hitAt === move, dir = R === 'p' ? -1 : 1;
     kick($('z-' + R + S.ball.z.i), exact ? 'read' : 'lit'); ring(bp.x - 3, bp.y, opt.atk ? 'var(--ball)' : 'var(--chalk)'); sfx('bounce');
     if (opt.atk) kick(document.querySelector('.court'), 'shake');
     const tags = [], mine = R === 'p';
@@ -895,7 +895,11 @@ async function resolve(g, opt, target, move, q, roll) {
     tags.forEach((t, i) => setTimeout(() => { if (g === gen) pop(t[0], rp.x, rp.y + dir * (9 + i * 8), t[1]); }, i * 150));
     if (exact) { ring(rp.x, rp.y, 'var(--ball)'); sfx('read'); }
     if (D >= 3) { burst(bp.x, bp.y, ['var(--ball)', 'var(--chalk)'], 18); flash('var(--chalk)'); }
-    else if (!rc.volley && hitAt !== target) { S.ball = { side: R, z: hitAt }; $('ball').className = 'ball'; setTimeout(() => { if (g === gen) placeAll(); }, 160); } // carries on to where it is played
+    else { // the receiver is already heading for where the ball will be played, and the ball carries on to them
+      S.pos[R] = rc.volley ? Z(rc.vs, 0) : hitAt;
+      if (!rc.volley && hitAt !== target) { S.ball = { side: R, z: hitAt }; $('ball').className = 'ball'; }
+      setTimeout(() => { if (g === gen) placeAll(); }, 120);
+    }
   }
   await sleep(Math.max(250, 850 - fly)); if (g !== gen) return true;
 
