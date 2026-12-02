@@ -4,7 +4,8 @@
   var PREFIX = 'sussaum-tennis/v1/';
   var qs = new URLSearchParams(location.search);
   var BROKER = qs.get('broker') || 'wss://broker.emqx.io:8084/mqtt';
-  var client = null, ready = null;
+  var RETAIN = !qs.get('noretain'), TAG = Math.random().toString(36).slice(2, 10);
+  var client = null, ready = null, helloT = 0, echoT = 0;
   var cache = {}, seen = {}, mine = {}, docL = {}, colL = [], subbed = {};
   var parent = function (p) { return p.split('/').slice(0, -1).join('/'); };
   var clone = function (d) { return JSON.parse(JSON.stringify(d)); };
@@ -20,6 +21,18 @@
     (docL[path] || []).slice().forEach(function (f) { f(snap(path)); });
     colL.forEach(function (c) { if (parent(path) === c.path) c.emit(); });
   }
+  function netState(up) { try { window.dispatchEvent(new CustomEvent('tennis-net', { detail: { up: up } })); } catch (e) {} }
+  // Retained messages are not something every public broker keeps. So besides retaining, a page that just
+  // subscribed says hello, and every page that holds documents sends them again.
+  function hello() { clearTimeout(helloT); helloT = setTimeout(function () { if (client && client.connected) client.publish(PREFIX + 'hello', TAG, { qos: 0 }); }, 300); }
+  function resend(all) {
+    if (!client || !client.connected) return;
+    Object.keys(cache).forEach(function (path) {
+      var isInput = path.indexOf('/inputs/') > 0, d = cache[path];
+      if (all ? (mine[path] || isInput) : (mine[path] && !isInput && d && d.status === 'waiting')) client.publish(PREFIX + path, JSON.stringify(d), { qos: 1, retain: RETAIN });
+    });
+  }
+  setInterval(function () { resend(false); }, 5000); // keep my open waiting room visible to newcomers
   function connect() {
     if (ready) return ready;
     ready = new Promise(function (res, rej) {
@@ -27,13 +40,17 @@
       var done = false;
       client = window.mqtt.connect(BROKER, { clean: true, reconnectPeriod: 2000, connectTimeout: 8000 });
       client.on('connect', function () {
+        client.subscribe(PREFIX + 'hello', { qos: 0 });
         Object.keys(subbed).forEach(function (t) { client.subscribe(t, { qos: 1 }); });
+        netState(true); hello();
         if (!done) { done = true; res(); }
       });
       client.on('error', function () {});
+      client.on('close', function () { netState(false); });
       client.on('message', function (topic, payload) {
         if (topic.indexOf(PREFIX) !== 0) return;
         var path = topic.slice(PREFIX.length), txt = payload.toString(), d = null;
+        if (path === 'hello') { if (txt !== TAG) { clearTimeout(echoT); echoT = setTimeout(function () { resend(true); }, 100 + Math.random() * 400); } return; }
         // a player's own choice log has one writer; ignore its echoes so a late echo cannot roll it back
         if (mine[path] && path.indexOf('/inputs/') > 0) return;
         if (txt) { try { d = JSON.parse(txt); } catch (e) { return; } }
@@ -44,10 +61,10 @@
     });
     return ready;
   }
-  function sub(t) { if (subbed[t]) return; subbed[t] = true; if (client && client.connected) client.subscribe(t, { qos: 1 }); }
+  function sub(t) { if (subbed[t]) return; subbed[t] = true; if (client && client.connected) { client.subscribe(t, { qos: 1 }); hello(); } }
   function pub(path, d) {
     return new Promise(function (res, rej) {
-      client.publish(PREFIX + path, JSON.stringify(d), { qos: 1, retain: true }, function (e) { e ? rej(e) : res(); });
+      client.publish(PREFIX + path, JSON.stringify(d), { qos: 1, retain: RETAIN }, function (e) { e ? rej(e) : res(); });
     });
   }
   function doc(path) {
