@@ -177,6 +177,13 @@ details { font-size: 13.5px; color: var(--muted); }
 kbd { font-family: var(--font-score); font-weight: 700; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--fg); background: var(--surface); }
 details summary { cursor: pointer; font-weight: 800; color: var(--fg); }
 details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+/* the swing gauge and serve toss sit on the court itself, on the player's half, clear of where their piece stands */
+.court .gauge, .court .toss { position: absolute; left: 4%; right: 4%; z-index: 3; padding: 10px; border-radius: 8px;
+  background: rgba(6, 24, 16, 0.9); border: 1px solid rgba(246, 248, 238, 0.28); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); color: var(--chalk); }
+.court .glegend, .court .tlegend { color: #cfdcc9; }
+.court .gbar, .court .ttrack { border-color: rgba(246, 248, 238, 0.45); }
+.court .ttrack { height: 132px; }
+.court .gauge .cta, .court .toss .cta { background: var(--ball); color: #10261b; }
 .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .fx .pop { position: absolute; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: 21px; line-height: 1; color: var(--chalk); white-space: nowrap;
   text-shadow: 0 2px 0 #10261b, 0 0 10px rgba(0, 0, 0, 0.55); animation: popUp 1s ease-out forwards; }
@@ -262,13 +269,6 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
     <div class="tok opp" id="tokA"></div>
     <div class="tok me" id="tokP"></div>
     <div class="ball" id="ball"></div>
-    <div class="fx" id="fx"></div>
-    <div class="banner" id="banner" hidden><b id="bTop"></b><span id="bSub"></span></div>
-  </div>
-
-  <section class="panel" aria-live="polite">
-    <p id="prompt"></p>
-    <div id="choices"></div>
     <div class="gauge" id="gauge" hidden>
       <div class="gcol">
         <div class="gbar" id="gbar" aria-label="스윙 게이지"><div class="gseg" id="glob"></div><div class="gsweet" id="gsweet"></div><div class="gseg" id="gred"></div><div class="gseg" id="gslice"></div><div class="gmark" id="gmark"></div></div>
@@ -281,6 +281,13 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
       <ul class="tlegend"><li><span class="k y"></span>노란 띠: 강서브, 폴트 15%</li><li><span class="k g"></span>초록 띠: 안전 서브, 폴트 3%</li><li><span class="k"></span>빨강: 폴트 40~95%. 색이 섞인 곳은 양쪽 중 하나</li></ul>
       <button class="cta" id="tossBtn">치기</button>
     </div>
+    <div class="fx" id="fx"></div>
+    <div class="banner" id="banner" hidden><b id="bTop"></b><span id="bSub"></span></div>
+  </div>
+
+  <section class="panel" aria-live="polite">
+    <p id="prompt"></p>
+    <div id="choices"></div>
     <p id="hint"></p>
     <p id="log"></p>
     <button class="cta" id="nextBtn" hidden>다음 포인트</button>
@@ -618,6 +625,10 @@ function onZone(side, z) {
   else if (k === 'move' && side === 'p') { pending = null; r(z); }
 }
 const ask = kind => new Promise(r => { pending = { kind, r }; });
+function dock(el) { // below the net when the player stands deep, along the baseline when they are up front
+  const deep = S.pos.p.d >= 2;
+  el.style.top = deep ? '52%' : 'auto'; el.style.bottom = deep ? 'auto' : '3%';
+}
 // swing gauge: colours blend into each other; where the marker stops sets the odds of each shot type and its miss chance
 // layout: slice | net risk | safe | power | out risk
 function gauge(z, speed) {
@@ -631,7 +642,7 @@ function gauge(z, speed) {
     });
     $('gbar').style.background = 'linear-gradient(90deg,' + stops.join(',') + ')';
     $('lgSafe').textContent = st === 0 ? '버티기' : '안전'; $('lgPow').textContent = st === 0 ? '보통 공' : st === 2 ? '결정타' : '강타';
-    $('gauge').hidden = false;
+    dock($('gauge')); $('gauge').hidden = false;
     const t0 = performance.now(), ph = Math.random() * 2;
     const pos = () => { const u = ((performance.now() - t0) / 1000 * speed + ph) % 2; return u < 1 ? u : 2 - u; };
     const tick = () => { $('gmark').style.left = pos() * 100 + '%'; gaugeRaf = requestAnimationFrame(tick); };
@@ -660,7 +671,7 @@ function gauge(z, speed) {
 // serve toss: the ball goes up and comes down; contact height sets the odds of serve type and of a fault
 function toss() {
   return new Promise(res => {
-    $('toss').hidden = false;
+    dock($('toss')); $('toss').hidden = false;
     const apex = 0.9 + Math.random() * 0.1, h0 = 0.15, tUp = 0.8, t0 = performance.now() + 450, W = 0.03;
     const hAt = () => { const t = (performance.now() - t0) / 1000; return t < 0 ? h0 : apex - (apex - h0) * ((t - tUp) / tUp) ** 2; };
     const fin = h => {
