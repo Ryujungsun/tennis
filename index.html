@@ -443,6 +443,7 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
       <li><b>스윙 게이지</b> — 칸을 고르면 게이지가 움직이고, 멈춘 위치가 구질과 실수 확률을 정합니다. 왼쪽부터 보라 슬라이스(실수 3%~), 빨강 네트 위험(45~75%, 넘어가면 안전한 공), 초록 안전한 공(2%, 빨강 쪽 끝은 14%까지), 노랑 강타(6~20%), 빨강 아웃 위험(40~95%, 들어가면 강타)입니다. 색은 서로 번져 있어서, 색이 섞인 경계에 멈추면 양쪽 중 하나가 확률로 나갑니다. 친 뒤 기록에 나간 구질과 그 실수 확률이 표시됩니다. <kbd>Space</kbd>, 버튼, 게이지 탭 모두 됩니다.</li>
       <li><b>슬라이스</b> — 낮게 깔리는 안전한 공입니다. 게이지 왼쪽의 넓은 구간입니다. 몰린 자세에서는 구간이 좁아지지만 그래도 보통 공만큼 나가고, 받는 쪽은 다음 샷에서 게이지의 편한 구간이 전부 좁아집니다. 강타 구간은 절반 이하로 줄고, 네트 위험과 아웃 위험 구간이 넓어져 안전한 구간도 줄며, 슬라이스 구간도 좁아집니다(컴퓨터 상대는 강타 실수 +16, 그 밖의 샷 +5). 위너는 못 됩니다.</li>
       <li>거리는 가로·세로·대각선 어느 쪽이든 한 칸씩 셉니다. 안전한 공은 정확히 읽히면 상대 완벽, 1칸 차이면 보통, 2칸이면 몰림, 3칸이면 위너입니다. 강타는 1칸 차이면 몰림, 2칸 이상이면 위너이고, 정확히 읽혀도 상대는 보통 자세에 그칩니다.</li>
+      <li><b>받는 위치</b> — 공은 튄 자리가 아니라 튀어 오른 뒤에 칩니다. 그래서 받는 쪽은 공이 튄 칸보다 <b>한 줄 뒤</b>에서 치게 되고, 거리 계산과 역동작 판정도 그 자리를 기준으로 합니다. 슬라이스는 낮게 깔려 튄 칸에서 그대로 받습니다. 서브는 안전 서브가 한 줄 뒤(코트 중간), 강서브가 두 줄 뒤(베이스라인)입니다. 베이스라인에 튄 공은 베이스라인에서 받습니다. 그래서 상대를 네트 앞으로 끌어내려면 네트 앞줄에 슬라이스로 짧게 떨궈야 합니다. 발리는 튀기 전에 끊으므로 해당 없습니다.</li>
       <li><b>앞뒤 움직임</b> — 앞으로 뛰는 건 뒤로 물러나는 것보다 쉽습니다. 서 있는 곳보다 앞에 떨어지는 공은 세로 1~2줄이 1칸, 3줄이 2칸으로 계산됩니다. 뒤로 넘어가는 공은 줄 수 그대로입니다.</li>
       <li><b>역동작</b> — 출발한 칸을 기준으로, 좌우나 앞뒤 중 한쪽이라도 내가 움직인 방향의 반대로 오면 1칸 더 먼 것으로 칩니다. 대각선으로 움직였다면 한 축만 틀려도 역동작입니다. 공이 출발한 칸이나 출발한 열·줄에 그대로 떨어진 것은 반대 방향이 아니라서 역동작이 아닙니다. 움직인 방향 쪽으로 왔는데 지나쳤거나 못 미친 것은 역동작이 아닙니다. 제자리에 있으면 역동작은 없습니다. 기록에는 "3칸 차이(역동작 +1)"처럼 거리가 어떻게 계산됐는지 함께 나옵니다.</li>
       <li><b>발리</b> — 앞쪽 절반(네트 앞줄이나 서비스 박스 줄)에서 출발해 네트 앞줄로 간 경우에만 나옵니다. 공이 상대 위치에서 목표 칸까지 날아가는 길이 네트 앞줄을 지나는 지점에서 좌우 1칸 안에 있어야 끊을 수 있고, 그 거리만 따집니다. 서비스 박스 줄에서 뛰어들었다면 1칸 더 먼 것으로 칩니다. 뒤쪽에서 네트로 달려든 경우나 길목에서 2칸 이상 벗어난 경우는 발리가 안 되고 보통 공처럼 떨어진 칸까지 쫓아가야 합니다. 발리 뒤에는 그 자리에서 치니 강타 구간이 가장 넓습니다.</li>
@@ -540,7 +541,8 @@ function gaugeSpec(z) {
 }
 const redOf = z => { const gs = gaugeSpec(z); return gs.net + gs.out; };
 // effective distance between where the receiver went (m) and where the ball lands (t)
-function reach(t, m, prev, lob, from) {
+// t is where the ball BOUNCES; `carry` is how many rows further back it is actually played (0 for a volley or a slice)
+function reach(t, m, prev, lob, from, carry) {
   const ms = Math.sign(m.s - prev.s), md = Math.sign(m.d - prev.d);
   // Volley: only for a receiver who STARTED in the front half (net row or service box), ends on the net row,
   // and is within one column of where the ball's path from the hitter crosses that row.
@@ -551,13 +553,14 @@ function reach(t, m, prev, lob, from) {
       return { c: vd + (prev.d === 1 ? 1 : 0) + (wrong ? 1 : 0), volley: true, wrong, late: prev.d === 1, vs: Math.min(3, Math.max(0, m.s + Math.sign(xs - m.s) * vd)) };
     }
   }
-  const ds = Math.abs(t.s - m.s), raw = Math.abs(t.d - m.d);
-  const dd = t.d < m.d ? Math.ceil(raw / 2) : raw; // running forward is easier than back-pedalling
+  const h = carry ? Z(t.s, Math.min(3, t.d + carry)) : t; // the cell the receiver has to get to
+  const ds = Math.abs(h.s - m.s), raw = Math.abs(h.d - m.d);
+  const dd = h.d < m.d ? Math.ceil(raw / 2) : raw; // running forward is easier than back-pedalling
   let c = Math.max(ds, dd);
   const fwd = Math.max(ds, raw) - c;
   // Wrong-footed: the receiver left their starting cell and the ball went back to it or behind the way they moved.
   // mv = how they moved, bv = where the ball landed, both measured from the starting cell.
-  const mvs = m.s - prev.s, mvd = m.d - prev.d, bvs = t.s - prev.s, bvd = t.d - prev.d, dot = mvs * bvs + mvd * bvd;
+  const mvs = m.s - prev.s, mvd = m.d - prev.d, bvs = h.s - prev.s, bvd = h.d - prev.d, dot = mvs * bvs + mvd * bvd;
   const moved = mvs !== 0 || mvd !== 0, straight = mvs === 0 || mvd === 0;
   // either axis going the opposite way is enough
   // measured from the starting cell: the ball must be strictly on the opposite side of the direction they moved
@@ -614,7 +617,7 @@ function aiShot() {
   const VAL = [-0.55, 0, 0.55, 1], items = [], vals = [];
   for (const opt of opts.concat([{ k: '슬라이스', p: 0, err: 0.04, em: 0.4, slice: 1 }])) for (const t of ZONES) {
     if (opt.lob && t.d < 2) continue;
-    let ev = 0; feas.forEach((z, i) => { ev += pm[i] * VAL[Math.min(3, outcome(reach(t, z, S.pos.p, opt.lob, S.pos.a).c + fatigue('p'), opt.p))]; });
+    let ev = 0; feas.forEach((z, i) => { ev += pm[i] * VAL[Math.min(3, outcome(reach(t, z, S.pos.p, opt.lob, S.pos.a, opt.slice ? 0 : 1).c + fatigue('p'), opt.p))]; });
     const e = Math.min(0.95, errOf(opt, t, 'a') * cfg.skill);
     items.push({ opt, target: t }); vals.push((1 - e) * ev - e + (opt.atk ? cfg.atk - 0.04 * (1 + tired('a')) : 0) + (opt.slice ? 0.1 : 0));
   }
@@ -630,7 +633,7 @@ function aiMove() {
   const pt = predict(ZONES, S.pos.a, [0.08, 0.3, 0.4, 0.22], S.stats.p.target, cfg, S.stats.p.heat);
   const V = [0.55, 0, -0.55, -1];
   const ps = S.stats.p, lobRisk = 0.12 + 0.6 * (ps.shots ? ps.lob / ps.shots : 0);
-  const vals = feas.map(m => ZONES.reduce((a, t, i) => a + pt[i] * V[Math.min(3, reach(t, m, S.pos.a, false, S.pos.p).c + fatigue('a'))], 0) + 0.004 * moveDelta(S.pos.a, m) - (m.d === 0 ? lobRisk : 0));
+  const vals = feas.map(m => ZONES.reduce((a, t, i) => a + pt[i] * V[Math.min(3, reach(t, m, S.pos.a, false, S.pos.p, 1).c + fatigue('a'))], 0) + 0.004 * moveDelta(S.pos.a, m) - (m.d === 0 ? lobRisk : 0));
   return soft(feas, vals, cfg.temp);
 }
 
@@ -897,7 +900,7 @@ async function myShot(g, serve) {
 }
 async function myMove(g, serve) {
   $('prompt').textContent = serve ? '상대 서브 — 와이드와 T 중 지킬 곳을 고르세요' : '상대 차례 (자세: ' + STANCE[S.stance.a] + ') — 미리 가 있을 칸을 고르세요';
-  $('hint').textContent = serve ? '서브 리턴 위치는 체력이 들지 않습니다.' : '상대의 이번 공: ' + ctxText('a') + '. 숫자는 체력 변화. 움직인 반대쪽으로 공이 오면 역동작, 네트 줄에 서면 발리입니다.';
+  $('hint').textContent = serve ? '서브 리턴 위치는 체력이 들지 않습니다. 서브는 튄 뒤 더 뒤에서 받게 됩니다(강서브는 베이스라인).' : '상대의 이번 공: ' + ctxText('a') + '. 숫자는 체력 변화. 공은 튄 칸보다 한 줄 뒤에서 받으니(슬라이스는 튄 칸) 그 자리를 예측하세요. 움직인 반대쪽으로 공이 오면 역동작, 네트 줄에 서면 발리입니다.';
   render('move'); renderChoices();
   const m = await ask('move');
   return g === gen ? m : null;
@@ -978,11 +981,13 @@ async function resolve(g, opt, target, move, q) {
     }
     return endPoint(R, serve ? '더블 폴트' : net ? '네트!' : '아웃!', head + who + (H === 'p' ? '의 타이밍 실수.' : '의 실수.'));
   }
-  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H]), worn = serve ? 0 : fatigue(R), c = rc.c + worn, D = outcome(c, opt.p);
+  // the ball is played after the bounce, further back: one row for a normal ball, two for a hard serve, none for a slice
+  const carry = serve ? (opt.atk ? 2 : 1) : opt.slice ? 0 : 1, hitAt = Z(target.s, Math.min(3, target.d + carry));
+  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H], carry), worn = serve ? 0 : fatigue(R), c = rc.c + worn, D = outcome(c, opt.p);
   // a volley is cut off at the net row on the way over, so the ball never travels on to its landing cell
   S.ball = { side: R, z: rc.volley && D < 3 ? Z(rc.vs, 0) : target }; renderBoard(); placeAll();
   await sleep(fly); if (g !== gen) return true;
-  { const bp = xy(R, S.ball.z), rp = xy(R, move), exact = target === move, dir = R === 'p' ? -1 : 1;
+  { const bp = xy(R, S.ball.z), rp = xy(R, move), exact = (serve ? target : rc.volley ? null : hitAt) === move, dir = R === 'p' ? -1 : 1;
     kick($('z-' + R + S.ball.z.i), exact ? 'read' : 'lit'); ring(bp.x - 3, bp.y, opt.atk ? 'var(--ball)' : 'var(--chalk)'); sfx('bounce');
     if (opt.atk) kick(document.querySelector('.court'), 'shake');
     const tags = [], mine = R === 'p';
@@ -995,6 +1000,7 @@ async function resolve(g, opt, target, move, q) {
     tags.forEach((t, i) => setTimeout(() => { if (g === gen) pop(t[0], rp.x, rp.y + dir * (9 + i * 8), t[1]); }, i * 150));
     if (exact) { ring(rp.x, rp.y, 'var(--ball)'); sfx('read'); }
     if (D >= 3) { burst(bp.x, bp.y, ['var(--ball)', 'var(--chalk)'], 18); flash('var(--chalk)'); }
+    else if (!rc.volley && hitAt !== target) { S.ball = { side: R, z: hitAt }; $('ball').className = 'ball'; setTimeout(() => { if (g === gen) placeAll(); }, 160); } // carries on to where it is played
   }
   await sleep(Math.max(250, 850 - fly)); if (g !== gen) return true;
 
@@ -1004,10 +1010,10 @@ async function resolve(g, opt, target, move, q) {
   if (rc.fwd) why.push('앞으로 뛰어 −' + rc.fwd);
   if (rc.hang) why.push('로브 체공 −1');
   if (worn) why.push('체력 부족 +' + worn);
-  const note = (rc.volley ? '네트에서 발리로 끊습니다. ' : '') + (rc.wrong ? '역동작에 걸렸습니다. ' : ''), calc = why.length ? '(' + why.join(', ') + ')' : '';
+  const note = (rc.volley ? '네트에서 발리로 끊습니다. ' : hitAt !== target ? '튄 뒤 ' + zname(hitAt) + '에서 받는 공. ' : '') + (rc.wrong ? '역동작에 걸렸습니다. ' : ''), calc = why.length ? '(' + why.join(', ') + ')' : '';
   if (D >= 3) return endPoint(H, serve ? '서브 에이스' : '위너!', head + note + c + '칸 차이' + calc + '로 닿지 못했습니다.');
   S.bh[R] = R === 'p' ? target.s < move.s : target.s > move.s; S.heavy = opt.slice ? R : null; S.lastAtk = !!opt.atk;
-  S.stance[R] = 2 - D; S.pos[R] = rc.volley ? Z(rc.vs, 0) : target;
+  S.stance[R] = 2 - D; S.pos[R] = rc.volley ? Z(rc.vs, 0) : hitAt;
   S.hitter = R; S.phase = 'rally';
   S.stam[R] = Math.max(0, S.stam[R] - RUN * dist(move, S.pos[R])); // the run from the anticipated cell to the ball
   $('log').textContent = head + note + (c === 0 ? '여유 있게 닿았습니다' : c + '칸 차이' + calc + '로 닿았습니다') + ' — ' + whoR + '의 자세: ' + STANCE[S.stance[R]] + '.';
