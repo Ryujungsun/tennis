@@ -458,7 +458,7 @@ details ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
       <li><b>코트 깊이</b> — 앞에서 칠수록 강타 구간이 넓어집니다. 상대 네트 앞줄을 노리는 강타는 내가 네트 앞줄에 있을 때만 제대로 나갑니다. 그 밖의 자리에서는 강타 구간이 거의 사라져서 안전한 공이나 슬라이스로 짧게 떨구는 것만 현실적이고, 상대도 같은 상황에서 강타 실수가 크게 늘어납니다. 깊게 보내면 상대의 강타를 막고, 짧게 주면 기회를 줍니다. </li>
       <li><b>포핸드·백핸드</b> — 둘 다 오른손잡이입니다. 공이 서 있던 칸보다 왼쪽(상대에게는 화면 오른쪽)으로 오면 백핸드라 강타 구간이 줄고 빨간 구간이 늘어납니다.</li>
       <li><b>체력</b> — 최대 100입니다. 예측 이동이 가장 많이 듭니다(한 칸 −4, 제자리는 +5)은 적게 들고, 예측한 칸에서 실제 공까지 뛰어가는 거리가 칸당 15로 크게 듭니다. 그래서 잘 읽을수록 체력을 아낍니다. 스윙은 3, 강타는 7, 서브는 3이 듭니다. 대신 랠리에서 공이 한 번 오갈 때마다 둘 다 8씩, 포인트가 끝나면 12씩 회복합니다. 체력이 4보다 적으면 제자리만 고를 수 있습니다. 체력이 30 아래로 떨어지면 지쳐서 공이 1칸 더 먼 것으로 계산되고, 10 아래면 2칸 더 멉니다(점수판의 체력 막대가 빨갛게 바뀝니다). 체력이 줄수록 게이지가 점점 빨라지고 30 아래에서는 한 번 더 빨라지며, 강타 구간이 조금씩 좁아지며, 상대는 같은 비율로 실수가 늘어납니다.</li>
-      <li><b>서브 토스</b> — 와이드나 T를 고르면 공이 토스됩니다. 치는 순간의 높이가 서브 종류와 폴트 확률을 정합니다. 꼭대기 바로 아래 노란 띠는 강서브(폴트 15%), 초록 띠는 안전 서브(3%), 빨간 곳은 폴트 40~95%이고 들어가면 위쪽은 강서브, 아래쪽은 안전 서브가 됩니다. 색이 섞인 경계에서는 양쪽 중 하나가 확률로 나갑니다. 토스 높이는 매번 조금씩 다릅니다. 첫 폴트는 세컨드 서브, 두 번째는 실점입니다.</li>
+      <li><b>서브 토스</b> — 와이드나 T를 고르면 공이 토스됩니다. 치는 순간의 높이가 서브 종류와 폴트 확률을 정합니다. 꼭대기 바로 아래 노란 띠는 강서브(폴트 15%), 초록 띠는 안전 서브(3%), 빨간 곳은 폴트 40~95%이고 들어가면 위쪽은 강서브, 아래쪽은 안전 서브가 됩니다. 색이 섞인 경계에서는 양쪽 중 하나가 확률로 나갑니다. 리시버가 방향을 못 읽은 강서브는 45% 확률로 에이스가 되고, 받아내더라도 몰린 자세가 됩니다. 안전 서브는 못 읽어도 에이스가 되지 않습니다. 토스 높이는 매번 조금씩 다릅니다. 첫 폴트는 세컨드 서브, 두 번째는 실점입니다.</li>
       <li><b>온라인 대전</b> — '방 만들기'로 대기방을 열면 같은 페이지를 연 다른 사람의 목록에 나타나고, '참여'를 누르면 바로 시작합니다. 방을 만든 쪽이 먼저 서브합니다. 두 사람 모두 자기 쪽이 화면 아래로 보이고, 양쪽이 고른 뒤에 동시에 공개됩니다. 포인트 사이에는 자동으로 넘어갑니다. 진행 중인 경기는 목록의 '관전'으로 누구나 지켜볼 수 있고, 보기 권한만 있는 사람은 관전만 됩니다. 창을 닫았다 다시 열어도 진행 중인 경기로 돌아옵니다.</li>
       <li><b>점수</b> — 포인트는 0, 15, 30, 40으로 세고 네 포인트를 먼저 따면 한 게임입니다. 기본은 노애드라 40 대 40이 되면 다음 포인트를 따는 쪽이 게임을 가져갑니다. 듀스로 바꾸면 40 대 40부터 두 포인트를 연속으로 따야 합니다. 3게임(변경 가능)을 먼저 따면 매치 승리입니다. 서브는 게임마다 바뀌고, 포인트마다 서브 위치가 좌우로 바뀝니다.</li>
     </ul>
@@ -919,11 +919,11 @@ async function myShot(g, serve) {
     r = await gauge(pick.target, 1.15 + (S.lastAtk ? 0.35 : 0) + (S.stance.p === 0 ? 0.25 : 0) + tired('p') * 0.35 + (S.stam.p < 30 ? 0.25 : 0));
   }
   if (g !== gen) return null;
-  return { opt: r.opt, target: r.target || pick.target, q: r.q };
+  return { opt: r.opt, target: r.target || pick.target, q: r.q, roll: Math.random() }; // roll: the hitter's dice for anything decided after both choices are in
 }
 async function myMove(g, serve) {
   $('prompt').textContent = serve ? '상대 서브 — 와이드와 T 중 지킬 곳을 고르세요' : '상대 차례 (자세: ' + STANCE[S.stance.a] + ') — 미리 가 있을 칸을 고르세요';
-  $('hint').textContent = serve ? '서브 리턴 위치는 체력이 들지 않습니다. 서브는 튄 뒤 더 뒤에서 받게 됩니다(강서브는 베이스라인).' : '상대의 이번 공: ' + ctxText('a') + '. 숫자는 체력 변화. 공은 튄 칸보다 한 줄 뒤에서 받으니(슬라이스는 튄 칸) 그 자리를 예측하세요. 움직인 반대쪽으로 공이 오면 역동작, 네트 줄에 서면 발리입니다.';
+  $('hint').textContent = serve ? '서브 리턴 위치는 체력이 들지 않습니다. 서브는 튄 뒤 더 뒤에서 받게 됩니다(강서브는 베이스라인). 강서브를 반대로 읽으면 45% 확률로 에이스를 내줍니다.' : '상대의 이번 공: ' + ctxText('a') + '. 숫자는 체력 변화. 공은 튄 칸보다 한 줄 뒤에서 받으니(슬라이스는 튄 칸) 그 자리를 예측하세요. 움직인 반대쪽으로 공이 오면 역동작, 네트 줄에 서면 발리입니다.';
   render('move'); renderChoices();
   const m = await ask('move');
   return g === gen ? m : null;
@@ -936,7 +936,7 @@ async function turn(g) {
   if (!pvp) {
     if (H === 'p') { shot = await myShot(g, serve); if (!shot) return true; move = aiMove(); }
     else { shot = aiShot(); move = await myMove(g, serve); if (!move) return true; }
-    return resolve(g, shot.opt, shot.target, move, shot.q || null);
+    return resolve(g, shot.opt, shot.target, move, shot.q || null, shot.roll);
   }
   // online: both sides run the same rules; only the two choices travel. The other side's cells arrive mirrored.
   const P = pvp, mine = P.role, theirs = mine === 'h' ? 'g' : 'h';
@@ -945,14 +945,14 @@ async function turn(g) {
     if (!fast) { render(null); $('choices').innerHTML = ''; $('prompt').textContent = '관전 중 — 두 선수의 선택을 기다립니다'; $('hint').textContent = ME + ' (아래) 대 ' + OPPS[opp].name + ' (위)'; }
     const rs = await Promise.all([remoteInput(P, n, 'h'), remoteInput(P, n, 'g')]); if (g !== gen) return true;
     const sh = H === 'p' ? rs[0] : rs[1], mv = H === 'p' ? rs[1] : rs[0], flipS = H !== 'p', zS = ZONES[sh.t] || ZONES[0], zM = ZONES[mv.m] || ZONES[0];
-    return resolve(g, cleanOpt(sh.opt), flipS ? mir(zS) : zS, flipS ? zM : mir(zM), cleanQ(sh.q));
+    return resolve(g, cleanOpt(sh.opt), flipS ? mir(zS) : zS, flipS ? zM : mir(zM), cleanQ(sh.q), cleanRoll(sh.roll));
   }
   let own = P.turns[mine][n];
   fast = !!(own && P.turns[theirs][n]);
   if (!fast) render(null);
   if (H === 'p') {
-    if (own) shot = { opt: cleanOpt(own.opt), target: ZONES[own.t] || ZONES[0], q: cleanQ(own.q) };
-    else { shot = await myShot(g, serve); if (!shot) return true; sendInput(P, n, { opt: shot.opt, t: shot.target.i, q: shot.q }); }
+    if (own) shot = { opt: cleanOpt(own.opt), target: ZONES[own.t] || ZONES[0], q: cleanQ(own.q), roll: cleanRoll(own.roll) };
+    else { shot = await myShot(g, serve); if (!shot) return true; sendInput(P, n, { opt: shot.opt, t: shot.target.i, q: shot.q, roll: shot.roll }); }
     if (!P.turns[theirs][n]) waiting();
     const r = await remoteInput(P, n, theirs); if (g !== gen) return true;
     move = mir(ZONES[r.m] || ZONES[0]);
@@ -961,11 +961,12 @@ async function turn(g) {
     else { move = await myMove(g, serve); if (!move) return true; sendInput(P, n, { m: move.i }); }
     if (!P.turns[theirs][n]) waiting();
     const r = await remoteInput(P, n, theirs); if (g !== gen) return true;
-    shot = { opt: cleanOpt(r.opt), target: mir(ZONES[r.t] || ZONES[0]), q: cleanQ(r.q) };
+    shot = { opt: cleanOpt(r.opt), target: mir(ZONES[r.t] || ZONES[0]), q: cleanQ(r.q), roll: cleanRoll(r.roll) };
   }
-  return resolve(g, shot.opt, shot.target, move, shot.q);
+  return resolve(g, shot.opt, shot.target, move, shot.q, shot.roll);
 }
-async function resolve(g, opt, target, move, q) {
+async function resolve(g, opt, target, move, q, roll) {
+  if (!(roll >= 0 && roll < 1)) roll = Math.random();
   const H = S.hitter, R = other(H), serve = S.phase === 'serve', prev = S.pos[R];
   renderZones(null); $('choices').innerHTML = ''; $('hint').textContent = '';
   $('prompt').textContent = '동시에 공개!';
@@ -1006,7 +1007,9 @@ async function resolve(g, opt, target, move, q) {
   }
   // the ball is played after the bounce, further back: one row for a normal ball, two for a hard serve, none for a slice
   const carry = serve ? (opt.atk ? 2 : 1) : opt.slice ? 0 : 1, hitAt = Z(target.s, Math.min(4, target.d + carry));
-  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H], carry), worn = serve ? 0 : fatigue(R), c = rc.c + worn, D = outcome(c, opt.p);
+  const rc = serve ? { c: dist(target, move) } : reach(target, move, prev, opt.lob, S.pos[H], carry), worn = serve ? 0 : fatigue(R), c = rc.c + worn,
+        aced = serve && !!opt.atk && rc.c >= 1 && roll < 0.45, // a hard serve to the side the receiver did not cover often goes untouched
+        D = aced ? 3 : outcome(c, opt.p);
   // a volley is cut off at the net row on the way over, so the ball never travels on to its landing cell
   S.ball = { side: R, z: rc.volley && D < 3 ? Z(rc.vs, 0) : target }; renderBoard(); placeAll();
   await sleep(fly); if (g !== gen) return true;
@@ -1034,7 +1037,7 @@ async function resolve(g, opt, target, move, q) {
   if (rc.hang) why.push('로브 체공 −1');
   if (worn) why.push('체력 부족 +' + worn);
   const note = (rc.volley ? '네트에서 발리로 끊습니다. ' : hitAt !== target ? '튄 뒤 ' + zname(hitAt) + '에서 받는 공. ' : '') + (rc.wrong ? '역동작에 걸렸습니다. ' : ''), calc = why.length ? '(' + why.join(', ') + ')' : '';
-  if (D >= 3) return endPoint(H, serve ? '서브 에이스' : '위너!', head + note + c + '칸 차이' + calc + '로 닿지 못했습니다.');
+  if (D >= 3) return endPoint(H, serve ? '서브 에이스' : '위너!', head + (aced ? '반대쪽으로 꽂힌 강서브에 손도 대지 못했습니다.' : note + c + '칸 차이' + calc + '로 닿지 못했습니다.'));
   S.inc = S.pos[H]; // where this ball came from, for the next hitter's angles
   S.bh[R] = R === 'p' ? target.s < move.s : target.s > move.s; S.heavy = opt.slice ? R : null; S.lastAtk = !!opt.atk;
   S.stance[R] = 2 - D; S.pos[R] = rc.volley ? Z(rc.vs, 0) : hitAt;
@@ -1108,6 +1111,7 @@ const nick = () => ($('nick').value.trim().slice(0, 16) || '플레이어');
 // an invite link ends in #r-<room id>; opening it joins that room once
 let invite = (/^#r-([a-z0-9]+)$/.exec(location.hash) || [])[1] || null;
 addEventListener('hashchange', () => { invite = (/^#r-([a-z0-9]+)$/.exec(location.hash) || [])[1] || null; if (net.db) onRooms(net.rooms); });
+const cleanRoll = r => (typeof r === 'number' && r >= 0 && r < 1 ? r : 0.5); // a fixed fallback keeps both sides in step
 const cleanQ = q => (q === 'net' || q === 'out' ? q : 'ok');
 function cleanOpt(o) { o = o || {}; return { k: String(o.k || '공').slice(0, 40), p: Math.max(-1, Math.min(1, Math.round(+o.p) || 0)), atk: o.atk ? 1 : 0, slice: o.slice ? 1 : 0 }; }
 function remoteInput(P, n, role) { return P.turns[role][n] ? Promise.resolve(P.turns[role][n]) : new Promise(r => { P.waiters[role + n] = r; }); }
